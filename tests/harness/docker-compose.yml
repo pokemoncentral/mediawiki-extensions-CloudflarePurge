@@ -1,0 +1,53 @@
+# Integration harness: real MediaWiki 1.43 + MariaDB + a mock Cloudflare
+# endpoint that records every purge_cache request. Driven by run-integration.sh.
+name: cfpurge-it
+
+services:
+  db:
+    image: mariadb:10.11
+    environment:
+      MARIADB_DATABASE: my_wiki
+      MARIADB_USER: wikiuser
+      MARIADB_PASSWORD: wikipass
+      MARIADB_ROOT_PASSWORD: rootpass
+    healthcheck:
+      test: [ "CMD", "healthcheck.sh", "--connect", "--innodb_initialized" ]
+      interval: 4s
+      timeout: 4s
+      retries: 30
+
+  mock-cf:
+    image: php:8.4-cli
+    working_dir: /app
+    volumes:
+      - ./mock-cf:/app:ro
+      - recordings:/recordings
+    environment:
+      CF_RECORD_FILE: /recordings/requests.jsonl
+    command: [ "php", "-S", "0.0.0.0:80", "/app/router.php" ]
+    ports:
+      - "8099:80"
+
+  mediawiki:
+    # The real production wiki image (PHP 8.5-fpm, MediaWiki 1.43.8) so the
+    # extension is tested on the exact runtime it deploys to. Override with
+    # CFPURGE_MW_IMAGE to test against a different tag.
+    image: ${CFPURGE_MW_IMAGE:-ghcr.io/pokemoncentral/wiki-docker-image:v1.43-43}
+    depends_on:
+      db:
+        condition: service_healthy
+      mock-cf:
+        condition: service_started
+    environment:
+      MW_INSTALL_PATH: /var/www/html
+    volumes:
+      - ../../:/var/www/html/extensions/CloudflarePurge:ro
+      - ./LocalSettings.append.php:/cfpurge/LocalSettings.append.php:ro
+      - ./scripts:/cfpurge/scripts:ro
+      - images:/var/www/html/images
+    # FPM image: we drive it via exec'd maintenance CLI, so just keep it alive.
+    command: [ "sleep", "infinity" ]
+
+volumes:
+  recordings:
+  images:

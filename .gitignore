@@ -1,0 +1,14 @@
+# Composer
+/vendor/
+composer.lock
+
+# PHPUnit
+/.phpunit.result.cache
+
+# PHP_CodeSniffer
+/.phpcs.cache
+
+# Editors / OS
+.DS_Store
+node_modules/
+*~

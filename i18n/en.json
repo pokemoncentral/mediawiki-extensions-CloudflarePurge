@@ -1,0 +1,8 @@
+{
+	"@metadata": {
+		"authors": [
+			"Pokémon Central Wiki"
+		]
+	},
+	"cloudflarepurge-desc": "Purges the Cloudflare edge cache when pages are edited, moved, deleted, restored or purged, and when files are uploaded, deleted or restored."
+}

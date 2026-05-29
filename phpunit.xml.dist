@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/9.6/phpunit.xsd"
+	bootstrap="vendor/autoload.php"
+	colors="true"
+	beStrictAboutOutputDuringTests="true"
+	failOnWarning="true">
+	<testsuites>
+		<!--
+			The "unit" suite is pure PHP with no MediaWiki dependency, so it runs
+			on the host via `composer unit`. MediaWiki-integration tests live under
+			tests/phpunit/integration and run inside the MediaWiki container via
+			MediaWiki's own test runner (see tests/harness/).
+		-->
+		<testsuite name="unit">
+			<directory>tests/phpunit/unit</directory>
+		</testsuite>
+	</testsuites>
+</phpunit>

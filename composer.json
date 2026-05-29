@@ -1,0 +1,36 @@
+{
+	"name": "pokemoncentral/cloudflare-purge",
+	"description": "Purges the Cloudflare edge cache on MediaWiki page and file lifecycle events.",
+	"license": "GPL-2.0-or-later",
+	"type": "mediawiki-extension",
+	"require": {
+		"php": ">=8.4"
+	},
+	"require-dev": {
+		"php-parallel-lint/php-parallel-lint": "^1.4",
+		"php-parallel-lint/php-console-highlighter": "^1.0",
+		"mediawiki/mediawiki-codesniffer": "45.0.0",
+		"phpunit/phpunit": "^9.6"
+	},
+	"autoload": {
+		"psr-4": {
+			"MediaWiki\\Extension\\CloudflarePurge\\": "src/"
+		}
+	},
+	"scripts": {
+		"lint": "parallel-lint --exclude vendor --exclude node_modules .",
+		"phpcs": "phpcs -sp --cache",
+		"fix": "phpcbf",
+		"unit": "phpunit --testsuite unit",
+		"test": [
+			"@lint",
+			"@phpcs",
+			"@unit"
+		]
+	},
+	"config": {
+		"allow-plugins": {
+			"dealerdirect/phpcodesniffer-composer-installer": true
+		}
+	}
+}

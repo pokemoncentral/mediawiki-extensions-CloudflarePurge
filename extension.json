@@ -1,0 +1,105 @@
+{
+	"name": "CloudflarePurge",
+	"version": "0.1.0",
+	"author": [
+		"[[User:Gkx|Gkx]]"
+	],
+	"url": "https://github.com/pokemoncentral/mediawiki-extensions-CloudflarePurge",
+	"descriptionmsg": "cloudflarepurge-desc",
+	"license-name": "GPL-2.0-or-later",
+	"type": "other",
+	"manifest_version": 2,
+	"requires": {
+		"MediaWiki": ">= 1.43.0",
+		"platform": {
+			"php": ">= 8.4"
+		}
+	},
+	"MessagesDirs": {
+		"CloudflarePurge": [
+			"i18n"
+		]
+	},
+	"AutoloadNamespaces": {
+		"MediaWiki\\Extension\\CloudflarePurge\\": "src/"
+	},
+	"ServiceWiringFiles": [
+		"src/ServiceWiring.php"
+	],
+	"HookHandlers": {
+		"main": {
+			"class": "MediaWiki\\Extension\\CloudflarePurge\\Hooks\\PurgeHooks",
+			"services": [
+				"MainConfig",
+				"JobQueueGroup",
+				"HtmlCacheUpdater",
+				"RepoGroup"
+			]
+		}
+	},
+	"Hooks": {
+		"PageSaveComplete": "main",
+		"PageMoveComplete": "main",
+		"PageDeleteComplete": "main",
+		"PageUndeleteComplete": "main",
+		"ArticlePurge": "main",
+		"UploadComplete": "main",
+		"FileDeleteComplete": "main",
+		"FileUndeleteComplete": "main"
+	},
+	"JobClasses": {
+		"cloudflarePurge": {
+			"class": "MediaWiki\\Extension\\CloudflarePurge\\Job\\PurgeJob",
+			"services": [
+				"CloudflarePurge.Client"
+			],
+			"needsPage": false
+		}
+	},
+	"config": {
+		"CloudflarePurgeEnabled": {
+			"value": false,
+			"description": "Master on/off switch. When false the extension enqueues nothing."
+		},
+		"CloudflarePurgeDryRun": {
+			"value": true,
+			"description": "When true, log the intended purge payload instead of calling the Cloudflare API."
+		},
+		"CloudflarePurgeZoneId": {
+			"value": "",
+			"description": "Cloudflare zone id. Set from the CLOUDFLARE_ZONE_ID env var in LocalSettings.php."
+		},
+		"CloudflarePurgeApiToken": {
+			"value": "",
+			"description": "Cloudflare API token with the 'Zone > Cache Purge' permission. Set from the CLOUDFLARE_API_TOKEN env var in LocalSettings.php.",
+			"public": false
+		},
+		"CloudflarePurgeApiBase": {
+			"value": "https://api.cloudflare.com/client/v4",
+			"description": "Cloudflare API base URL. Override to point tests at a mock recorder."
+		},
+		"CloudflarePurgeHtmlMode": {
+			"value": "device-triple",
+			"description": "How to purge HTML page URLs: 'device-triple' (exact per-device file purges), 'prefix', or 'hostname'."
+		},
+		"CloudflarePurgeDeviceTypes": {
+			"value": [
+				"desktop",
+				"mobile",
+				"tablet"
+			],
+			"description": "CF-Device-Type variants purged per HTML URL in device-triple mode. Must match the zone's cache-by-device-type configuration."
+		},
+		"CloudflarePurgeAllowedHosts": {
+			"value": [
+				"wiki.pokemoncentral.it",
+				"media.pokemoncentral.it"
+			],
+			"description": "Only URLs/prefixes on these hosts are ever sent to Cloudflare."
+		},
+		"CloudflarePurgeMaxBatch": {
+			"value": 30,
+			"description": "Maximum number of files/prefixes/hosts per Cloudflare purge_cache request (Cloudflare caps this at 30)."
+		}
+	}
+}
