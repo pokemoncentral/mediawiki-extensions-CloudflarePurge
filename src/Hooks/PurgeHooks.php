@@ -3,7 +3,7 @@
  * This file is part of the CloudflarePurge extension for MediaWiki.
  *
  * @file
- * @license GPL-2.0-or-later
+ * @license MIT
  */
 
 declare( strict_types=1 );
@@ -164,7 +164,11 @@ class PurgeHooks implements
 		if ( !$this->config->get( 'CloudflarePurgeEnabled' ) ) {
 			return;
 		}
-		$urls = $this->htmlCacheUpdater->getUrls( $page );
+		// PURGE_URLS_LINKSUPDATE_ONLY yields only the canonical page URL and
+		// drops the action=history / action=raw index.php URLs: those carry
+		// query strings a CDN typically does not cache, so purging them would
+		// just waste Cloudflare API quota.
+		$urls = $this->htmlCacheUpdater->getUrls( $page, HTMLCacheUpdater::PURGE_URLS_LINKSUPDATE_ONLY );
 		if ( $urls === [] ) {
 			return;
 		}
@@ -195,7 +199,7 @@ class PurgeHooks implements
 
 		$title = $file->getTitle();
 		if ( $title instanceof PageReference ) {
-			$urls = $this->htmlCacheUpdater->getUrls( $title );
+			$urls = $this->htmlCacheUpdater->getUrls( $title, HTMLCacheUpdater::PURGE_URLS_LINKSUPDATE_ONLY );
 			if ( $urls !== [] ) {
 				$params['htmlUrls'] = array_values( $urls );
 			}

@@ -1,7 +1,7 @@
 {
 	"name": "pokemoncentral/cloudflare-purge",
 	"description": "Purges the Cloudflare edge cache on MediaWiki page and file lifecycle events.",
-	"license": "GPL-2.0-or-later",
+	"license": "MIT",
 	"type": "mediawiki-extension",
 	"require": {
 		"php": ">=8.4"

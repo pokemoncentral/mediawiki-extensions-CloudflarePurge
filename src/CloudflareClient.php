@@ -3,7 +3,7 @@
  * This file is part of the CloudflarePurge extension for MediaWiki.
  *
  * @file
- * @license GPL-2.0-or-later
+ * @license MIT
  */
 
 declare( strict_types=1 );

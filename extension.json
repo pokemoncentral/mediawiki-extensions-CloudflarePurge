@@ -1,12 +1,12 @@
 {
 	"name": "CloudflarePurge",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"author": [
 		"[[User:Gkx|Gkx]]"
 	],
 	"url": "https://github.com/pokemoncentral/mediawiki-extensions-CloudflarePurge",
 	"descriptionmsg": "cloudflarepurge-desc",
-	"license-name": "GPL-2.0-or-later",
+	"license-name": "MIT",
 	"type": "other",
 	"manifest_version": 2,
 	"requires": {
@@ -91,11 +91,8 @@
 			"description": "CF-Device-Type variants purged per HTML URL in device-triple mode. Must match the zone's cache-by-device-type configuration."
 		},
 		"CloudflarePurgeAllowedHosts": {
-			"value": [
-				"wiki.pokemoncentral.it",
-				"media.pokemoncentral.it"
-			],
-			"description": "Only URLs/prefixes on these hosts are ever sent to Cloudflare."
+			"value": [],
+			"description": "Only URLs/prefixes on these hosts are ever sent to Cloudflare. Empty by default: set it to your wiki and media hosts, otherwise the extension purges nothing."
 		},
 		"CloudflarePurgeMaxBatch": {
 			"value": 30,

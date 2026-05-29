@@ -3,7 +3,7 @@
  * Service wiring for the CloudflarePurge extension.
  *
  * @file
- * @license GPL-2.0-or-later
+ * @license MIT
  */
 
 declare( strict_types=1 );
