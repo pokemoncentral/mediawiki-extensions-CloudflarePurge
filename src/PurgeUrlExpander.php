@@ -63,7 +63,10 @@ class PurgeUrlExpander {
 					}
 					break;
 				case PurgeMode::Prefix:
-					$prefixEntries[] = $url;
+					$prefix = $this->toPrefix( $url );
+					if ( $prefix !== null ) {
+						$prefixEntries[] = $prefix;
+					}
 					break;
 				case PurgeMode::Hostname:
 					$host = $this->hostOf( $url );
@@ -80,7 +83,10 @@ class PurgeUrlExpander {
 		}
 		// A single prefix purge of the thumbnail directory clears every size.
 		foreach ( $this->filterAllowed( $prefixes ) as $prefix ) {
-			$prefixEntries[] = $prefix;
+			$schemeless = $this->toPrefix( $prefix );
+			if ( $schemeless !== null ) {
+				$prefixEntries[] = $schemeless;
+			}
 		}
 
 		$bodies = [];
@@ -121,6 +127,27 @@ class PurgeUrlExpander {
 	private function hostOf( string $url ): ?string {
 		$host = parse_url( $url, PHP_URL_HOST );
 		return is_string( $host ) ? $host : null;
+	}
+
+	/**
+	 * Convert a full URL into a Cloudflare cache-purge prefix: host (with port,
+	 * if any) plus path, and nothing else. Cloudflare rejects a `prefixes`
+	 * entry that carries a URI scheme — "URI schemes must not be provided"
+	 * (API error 1119) — whereas `files` entries require the full URL. Any
+	 * query string or fragment is dropped: a prefix match is purely path-based.
+	 *
+	 * @param string $url
+	 * @return string|null The scheme-less prefix, or null if no host can be parsed.
+	 */
+	private function toPrefix( string $url ): ?string {
+		$parts = parse_url( $url );
+		$host = $parts['host'] ?? null;
+		if ( !is_string( $host ) || $host === '' ) {
+			return null;
+		}
+		$port = isset( $parts['port'] ) ? ':' . $parts['port'] : '';
+		$path = is_string( $parts['path'] ?? null ) ? $parts['path'] : '';
+		return $host . $port . $path;
 	}
 
 	/**

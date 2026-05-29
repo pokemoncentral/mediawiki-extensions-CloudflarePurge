@@ -50,7 +50,21 @@ class PurgeUrlExpanderTest extends TestCase {
 		$files = $this->bodyFor( $bodies, 'files' );
 		$prefixes = $this->bodyFor( $bodies, 'prefixes' );
 		$this->assertSame( [ $original ], $files, 'original is a plain exact URL, no device headers' );
-		$this->assertSame( [ $thumbDir ], $prefixes );
+		// `files` keeps the full URL; `prefixes` must be scheme-less.
+		$this->assertSame( [ 'media.pokemoncentral.it/wiki/thumb/a/ab/Foo.png/' ], $prefixes );
+	}
+
+	public function testPrefixesDropTheUriScheme(): void {
+		// Cloudflare rejects a prefix that includes a scheme (API error 1119);
+		// host + path (and any percent-encoding) must survive verbatim.
+		$thumbDir = 'https://media.pokemoncentral.it/wiki/thumb/1/19/DVD_Pok%C3%A9mon.png/';
+
+		$bodies = $this->expander()->buildBodies( [], [], [ $thumbDir ] );
+
+		$this->assertSame(
+			[ 'media.pokemoncentral.it/wiki/thumb/1/19/DVD_Pok%C3%A9mon.png/' ],
+			$this->bodyFor( $bodies, 'prefixes' )
+		);
 	}
 
 	public function testHtmlAndMediaShareTheFilesBody(): void {
@@ -93,7 +107,7 @@ class PurgeUrlExpanderTest extends TestCase {
 		$bodies = $this->expander( PurgeMode::Prefix )->buildBodies( [ $url ] );
 
 		$this->assertCount( 1, $bodies );
-		$this->assertSame( [ 'prefixes' => [ $url ] ], $bodies[0] );
+		$this->assertSame( [ 'prefixes' => [ 'wiki.pokemoncentral.it/Pikachu' ] ], $bodies[0] );
 	}
 
 	public function testHostnameModeCollapsesToUniqueHosts(): void {
